@@ -108,7 +108,7 @@ a.ww{color:var(--black);text-decoration:underline;font-size:0.76rem;}
 <body>
 <header>
   <h1>Commonwealth Ministries Database</h1>
-  <p>56 member states &middot; 1,142 ministries &middot; 11 sectors</p>
+  <p id="hdrStats">56 member states &middot; 6,785 ministries (1,147 national, 5,638 sub-national) &middot; 11 sectors</p>
 </header>
 <div class="filters">
   <div class="fg">
@@ -753,6 +753,22 @@ function orgDrill(country,level){
 
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeNotes();closeOrg();}});
 
+</script>
+<script>
+(function(){
+  function upd(){
+    if(typeof REC==='undefined'||!REC.length){return setTimeout(upd,200);}
+    var seen={},c={},nat=0,sub=0,i,r,k;
+    for(i=0;i<REC.length;i++){
+      r=REC[i];c[r.country]=1;
+      k=(r.region||'')+'|'+(r.country||'')+'|'+(r.level||'')+'|'+(r.stateName||'')+'|'+(r.department||'');
+      if(seen[k])continue;seen[k]=1;
+      if(r.level==='National')nat++;else sub++;
+    }
+    document.getElementById('hdrStats').innerHTML=Object.keys(c).length+' member states &middot; '+(nat+sub).toLocaleString()+' ministries ('+nat.toLocaleString()+' national, '+sub.toLocaleString()+' sub-national) &middot; 11 sectors';
+  }
+  if(document.readyState==='complete')upd();else window.addEventListener('load',upd);
+})();
 </script>
 </body>
 </html>
